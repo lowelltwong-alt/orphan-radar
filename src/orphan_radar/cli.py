@@ -45,6 +45,31 @@ def eval(
 
 
 @app.command()
+def apply(
+    src: Path = typer.Option(..., '--src', help='Source folder containing .md/.txt notes.'),
+    report: Path = typer.Option(..., '--report', help='A review_report.md with accepted items ticked.'),
+    write: bool = typer.Option(False, '--write/--dry-run', help='Write the links. Without this, only show the plan.'),
+    config: Path | None = typer.Option(None, '--config', help='Optional JSON settings file.'),
+):
+    """Append links a reviewer ticked Accept in the report to their source notes."""
+    from orphan_radar.review.apply import apply_plan, parse_accepted, plan_links
+
+    settings = RadarSettings.from_json_file(config)
+    planned = plan_links(src, parse_accepted(report.read_text(encoding='utf-8')), settings)
+    changed = apply_plan(planned) if write else []
+    typer.echo(json.dumps({
+        'mode': 'write' if write else 'dry-run',
+        'accepted': len(planned),
+        'to_add': sum(1 for item in planned if item.status == 'add'),
+        'files_changed': [str(path) for path in changed],
+        'items': [
+            {'source': item.source_title, 'target': item.target_title, 'status': item.status, 'link': item.link_text}
+            for item in planned
+        ],
+    }, indent=2))
+
+
+@app.command()
 def lineage():
     typer.echo('Hubs route attention. Specific links reduce uncertainty. Review keeps the graph honest.')
     typer.echo('Lineage: PageRank-style graph authority + Shannon-style uncertainty reduction + human curation.')

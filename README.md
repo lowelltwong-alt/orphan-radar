@@ -8,7 +8,7 @@ Orphan Radar is a **local-first knowledge-graph maintenance engine**.
 
 It scans a folder of Markdown/text notes, detects hard and weak orphan notes, assigns them to likely graph communities, ranks candidate target notes, detects bridge candidates, and writes a human-reviewable report.
 
-It does **not** send note content to external services. It does **not** call LLMs. It does **not** mutate source files. The current implementation is classical: NetworkX graph structure plus scikit-learn TF-IDF.
+It does **not** send note content to external services. It does **not** call LLMs. Scanning does **not** mutate source files; links are written only by the separate, opt-in `apply` step after a person accepts them. The current implementation is classical: NetworkX graph structure plus scikit-learn TF-IDF.
 
 ## Core loop
 
@@ -53,6 +53,21 @@ orphan-radar eval --src ./examples/demo_notes --out ./radar_eval --calibrate --t
 orphan-radar lineage
 ```
 
+### Accept and apply
+
+`scan` writes `review_report.md` with a checkbox per suggestion. Tick
+`[x] Accept` on the ones worth keeping, then:
+
+```bash
+orphan-radar apply --src ./notes --report ./radar_output/review_report.md          # show the plan
+orphan-radar apply --src ./notes --report ./radar_output/review_report.md --write  # write it
+```
+
+`apply` is the only command that changes a note, and only with `--write`. It
+appends each accepted link as a bullet under a `## Related` heading at the end
+of the source note. It never edits or removes an existing line, skips links
+that already exist, and is safe to run twice.
+
 `eval` runs a label-free **link-reconstruction proxy**: it hides a fraction of the
 existing resolved links (`--holdout`, default 10%), strips the hidden link markup,
 re-runs the real ranker, and reports `recall@1/3/5` and mean reciprocal rank for how
@@ -80,8 +95,8 @@ radar_output/
 
 - Supports `.md` and `.txt` files.
 - Uses local TF-IDF, not semantic embeddings.
-- Does not auto-apply links.
-- Does not mutate source notes.
+- Never applies a link on its own. A person ticks Accept, then runs `apply --write`.
+- `scan`, `status` and `eval` do not mutate source notes.
 - Quantum algorithms are not implemented. See `docs/QUANTUM_ROADMAP.md` for a sober future-research framing.
 
 ## Lineage note
