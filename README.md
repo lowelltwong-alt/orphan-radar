@@ -60,6 +60,20 @@ often the held-out target is recovered. `--calibrate` does a random search over 
 linear scoring weights, maximising proxy `recall@5`, and reports baseline-vs-best so a
 human decides whether to adopt the tuned vector. No labelled data required.
 
+## Does it work?
+
+On a generated 360-note vault with known structure, the ranker puts a hidden
+link's true target in its top 5 about 52% of the time (± 5 points across 5
+seeds). Chance is 1.4%. Top-1 is 10%, so treat the output as a shortlist for a
+human to review. The same run shows the information-gain feature has no
+measurable effect. Method, the full table and the limits are in
+[`docs/SYNTHETIC_BENCHMARK.md`](docs/SYNTHETIC_BENCHMARK.md). There is no result
+on a real vault yet.
+
+```bash
+python scripts/benchmark_synthetic.py --seeds 5
+```
+
 ## Outputs
 
 A scan writes:
