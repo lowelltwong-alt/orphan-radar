@@ -21,6 +21,12 @@ versions are not yet tagged.
 
 ### Added
 
+- **`orphan-radar apply`: write accepted links back to the notes.** Reads a
+  `review_report.md`, takes only the items a reviewer ticked `[x] Accept`, and
+  appends each link under a `## Related` heading at the end of the source note.
+  Dry-run by default; `--write` performs the change. Append-only, idempotent,
+  and preserves line endings. `scan` remains read-only.
+
 - **Shannon-style information-gain signal in candidate ranking.** A bounded,
   numerically-stable entropy-reduction metric over the orphan note's community
   routing distribution. Implemented as one additive term in
