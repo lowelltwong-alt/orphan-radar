@@ -29,6 +29,11 @@
 
 ## Next — validate on a real corpus
 
+- **Synthetic benchmark done** (360 notes, 108 hidden links per seed, 5 seeds).
+  The ranker reaches recall@5 of 0.519 against 0.014 for chance, and the
+  information-gain feature stays inert. See `docs/SYNTHETIC_BENCHMARK.md`. A
+  real vault is still the missing evidence.
+
 - **Run `scripts/sweep_information_gain.py --src /path/to/vault`** against a
   multi-hundred-note corpus. The demo corpus (8 notes, 7 edges) is too small
   to detect a real effect.

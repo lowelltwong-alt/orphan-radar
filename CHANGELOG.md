@@ -21,6 +21,13 @@ versions are not yet tagged.
 
 ### Added
 
+- **Synthetic benchmark with planted structure.** `eval/synthetic_corpus.py`
+  writes a deterministic 360-note vault with two-level topic structure, and
+  `scripts/benchmark_synthetic.py` runs multi-seed link reconstruction on it
+  with three ablations. Default recall@5 is 0.519 ± 0.047 against a chance rate
+  of 0.014. The information-gain feature shows no effect. See
+  `docs/SYNTHETIC_BENCHMARK.md`.
+
 - **Shannon-style information-gain signal in candidate ranking.** A bounded,
   numerically-stable entropy-reduction metric over the orphan note's community
   routing distribution. Implemented as one additive term in
